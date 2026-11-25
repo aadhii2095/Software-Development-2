@@ -1,0 +1,49 @@
+extends layout
+
+block content
+  section.tracker-heading.form-page-heading
+    p.eyebrow RECRUITER WORKSPACE
+    h1= jobId ? 'Edit job posting' : 'Create a job posting'
+    p Add role details for one of the companies assigned to this demo recruiter.
+  section.form-panel
+    if error
+      p.form-alert(role="alert")= error
+    if !companies.length
+      .empty-state
+        h3 No recruiter company is assigned
+        p Add the demo recruiter ID to a company’s recruiter_id field in sd2, then reload this page.
+    else
+      form.application-form(action=jobId ? '/recruiter/jobs/' + jobId + '/edit' : '/recruiter/jobs', method="post")
+        .form-grid
+          .field
+            label(for="company_id") Company
+            select#company_id(name="company_id", required)
+              option(value="") Choose a company
+              each company in companies
+                option(value=company.company_id, selected=Number(input.company_id) === company.company_id)= company.company_name
+          .field
+            label(for="job_title") Job title
+            input#job_title(type="text", name="job_title", maxlength="150", required, value=input.job_title, placeholder="e.g. Graduate developer")
+          .field
+            label(for="location") Location
+            input#location(type="text", name="location", maxlength="150", value=input.location, placeholder="City, hybrid or remote")
+          .field
+            label(for="job_type") Employment type
+            input#job_type(type="text", name="job_type", maxlength="50", value=input.job_type, placeholder="Full-time, part-time or internship")
+          .field
+            label(for="salary") Salary (optional)
+            input#salary(type="text", name="salary", maxlength="100", value=input.salary, placeholder="e.g. £28,000–£32,000")
+          if jobId
+            .field
+              label(for="status") Posting status
+              select#status(name="status", required)
+                option(value="Open", selected=input.status === 'Open') Open
+                option(value="Closed", selected=input.status === 'Closed') Closed
+          else
+            input(type="hidden", name="status", value="Open")
+          .field.field-wide
+            label(for="job_description") Job description
+            textarea#job_description(name="job_description", rows="6", maxlength="5000", placeholder="Describe the role and its responsibilities")= input.job_description || ''
+        .form-actions
+          button.button.button-primary(type="submit")= jobId ? 'Save changes' : 'Publish posting'
+          a.button.button-outline(href="/recruiter/jobs") Cancel

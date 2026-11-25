@@ -1,0 +1,77 @@
+extends layout
+
+block content
+  section.tracker-heading
+    p.eyebrow YOUR PERSONAL JOB SEARCH
+    h1 My application tracker
+    p Keep your opportunities, key dates and progress together.
+  section.stats-grid(aria-label="Application summary")
+    .stat-card.stat-total
+      span.stat-label All records
+      strong= total
+      span.stat-foot Applications you are tracking
+    .stat-card
+      span.stat-label In progress
+      strong= (summary.Applied || 0) + (summary.Interview || 0)
+      span.stat-foot Applied or interviewing
+    .stat-card
+      span.stat-label Offers
+      strong= summary.Offer || 0
+      span.stat-foot Good news to celebrate
+    .stat-card
+      span.stat-label Interviews
+      strong= summary.Interview || 0
+      span.stat-foot Keep those dates close
+  section.records-section
+    .records-heading
+      div
+        p.eyebrow YOUR JOB SEARCH
+        h2 Application records
+      a.button.button-primary(href="/applications/new") + Add record
+    if saved
+      p.notice(role="status") Record saved successfully.
+    if deleted
+      p.notice(role="status") Record deleted.
+    .records-toolbar
+      form.filter-form(action="/applications", method="get")
+        label.sr-only(for="application-search") Search company or position
+        input#application-search(type="search", name="search", value=search, placeholder="Search records")
+        label.sr-only(for="status-filter") Filter by status
+        select#status-filter(name="status")
+          option(value="") All statuses
+          each option in ['Applied', 'Interview', 'Offer', 'Rejected', 'Withdrawn']
+            option(value=option, selected=selectedStatus === option)= option
+        button.button.button-dark(type="submit") Filter
+    if applications.length
+      .table-wrap
+        table
+          thead
+            tr
+              th(scope="col") Position
+              th(scope="col") Company
+              th(scope="col") Applied
+              th(scope="col") Interview date
+              th(scope="col") Status
+              th(scope="col") Actions
+          tbody
+            each record in applications
+              tr
+                td
+                  strong= record.position
+                  if record.notes
+                    small.record-note= record.notes
+                td= record.company_name
+                td= record.application_date
+                td= record.interview_date || '—'
+                td
+                  span(class='status-badge status-' + record.application_status.toLowerCase())= record.application_status
+                td.record-actions
+                  a.text-link(href='/applications/' + record.application_id + '/edit') Edit
+                  form(action='/applications/' + record.application_id + '/delete', method="post", onsubmit="return confirm('Delete this application record?')")
+                    button.delete-link(type="submit") Delete
+    else
+      .empty-state.records-empty
+        span.empty-icon ✦
+        h3 No application records to show
+        p Your records will appear here once they exist in the database.
+        p.small-note Create a record to start tracking an opportunity.
