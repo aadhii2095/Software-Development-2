@@ -1,0 +1,54 @@
+extends layout
+
+block content
+  section.tracker-heading
+    p.eyebrow RECRUITER WORKSPACE
+    h1 Candidate applications
+    p Review applicants to your company's open and closed job postings.
+  section.records-section
+    .records-heading
+      div
+        p.eyebrow SUBMISSIONS
+        h2 Applications received
+      a.button.button-secondary(href="/recruiter/jobs") Manage job postings
+    if updated
+      p.notice(role="status") Application status updated.
+    if applications.length
+      .table-wrap
+        table
+          thead
+            tr
+              th(scope="col") Candidate
+              th(scope="col") Job
+              th(scope="col") Submitted
+              th(scope="col") Cover letter
+              th(scope="col") Resume
+              th(scope="col") Status
+          tbody
+            each application in applications
+              tr
+                td
+                  strong= application.candidate_name
+                  small.record-note= application.candidate_email
+                td
+                  strong= application.job_title
+                  small.record-note= application.company_name
+                td= application.submitted_at
+                td= application.cover_letter || '—'
+                td
+                  if application.resume_original_name
+                    a.text-link(href='/recruiter/applications/' + application.application_id + '/resume') Download PDF
+                  else
+                    | —
+                td
+                  form(action='/recruiter/applications/' + application.application_id + '/status', method="post")
+                    label.sr-only(for='status-' + application.application_id) Update status
+                    select(id='status-' + application.application_id, name="status")
+                      each status in statuses
+                        option(value=status, selected=application.status === status)= status
+                    button.text-link(type="submit") Save
+    else
+      .empty-state.records-empty
+        span.empty-icon ◈
+        h3 No applications received yet
+        p Candidate submissions for your company's jobs will appear here.

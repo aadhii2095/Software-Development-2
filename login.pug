@@ -1,0 +1,26 @@
+extends layout
+
+block content
+  section.auth-section
+    .auth-card
+      p.eyebrow WELCOME BACK
+      h1 Sign in to CareerPath
+      p.auth-intro Sign in with the candidate or recruiter account you created.
+      if error
+        p.form-alert(role="alert")= error
+      form.auth-form(action="/auth/login", method="post")
+        if nextPath
+          input(type="hidden", name="next", value=nextPath)
+        .field
+          label(for="email") Email address
+          input#email(type="email", name="email", autocomplete="email", required, value=email)
+        .field
+          label(for="password") Password
+          input#password(type="password", name="password", autocomplete="current-password", required)
+        button.button.button-primary(type="submit") Sign in
+      p.auth-switch
+        | New to CareerPath? 
+        a(href=nextPath ? '/auth/signup?next=' + encodeURIComponent(nextPath) : '/auth/signup') Create an account
+      p.auth-switch
+        | Recruiting for a company? 
+        a(href=nextPath ? '/auth/signup?role=recruiter&next=' + encodeURIComponent(nextPath) : '/auth/signup?role=recruiter') Create a recruiter account

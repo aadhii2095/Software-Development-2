@@ -1,0 +1,70 @@
+extends layout
+
+block content
+  section.tracker-heading
+    p.eyebrow RECRUITER WORKSPACE
+    h1 Your job postings
+    p Create and maintain open roles for companies assigned to your demo recruiter account.
+  section.stats-grid(aria-label="Posting summary")
+    .stat-card.stat-total
+      span.stat-label Total postings
+      strong= jobs.length
+      span.stat-foot Across your assigned companies
+    .stat-card
+      span.stat-label Open
+      strong= counts.Open || 0
+      span.stat-foot Visible on the jobs page
+    .stat-card
+      span.stat-label Closed
+      strong= counts.Closed || 0
+      span.stat-foot Hidden from open listings
+    .stat-card
+      span.stat-label Companies
+      strong= companyCount
+      span.stat-foot With postings in this list
+  section.records-section
+    .records-heading
+      div
+        p.eyebrow POSTING MANAGEMENT
+        h2 Company roles
+      a.button.button-primary(href="/recruiter/jobs/new") + New posting
+      a.button.button-secondary(href="/recruiter/applications") Review applications
+    if saved
+      p.notice(role="status") Posting saved successfully.
+    if statusChanged
+      p.notice(role="status") Posting status updated.
+    if jobs.length
+      .table-wrap
+        table
+          thead
+            tr
+              th(scope="col") Position
+              th(scope="col") Company
+              th(scope="col") Location
+              th(scope="col") Type
+              th(scope="col") Status
+              th(scope="col") Actions
+          tbody
+            each job in jobs
+              tr
+                td
+                  strong= job.job_title
+                  if job.salary
+                    small.record-note= job.salary
+                td= job.company_name
+                td= job.location || '—'
+                td= job.job_type || '—'
+                td
+                  span(class='status-badge status-' + job.status.toLowerCase())= job.status
+                td.record-actions
+                  a.text-link(href='/recruiter/jobs/' + job.job_id + '/edit') Edit
+                  form(action='/recruiter/jobs/' + job.job_id + '/status', method="post", onsubmit=job.status === 'Open' ? "return confirm('Close this posting? It will no longer appear in open jobs.')" : null)
+                    input(type="hidden", name="status", value=job.status === 'Open' ? 'Closed' : 'Open')
+                    button(class=job.status === 'Open' ? 'delete-link' : 'text-link', type="submit")= job.status === 'Open' ? 'Close' : 'Reopen'
+    else
+      .empty-state.records-empty
+        span.empty-icon ◈
+        h3 No postings for this recruiter
+        p Create a posting for a company assigned to the demo recruiter in the database.
+        a.button.button-primary(href="/recruiter/jobs/new") Create a posting
+    p.small-note Review candidate submissions from the Applications link in the navigation.

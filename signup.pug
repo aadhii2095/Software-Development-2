@@ -1,0 +1,42 @@
+extends layout
+
+block content
+  section.auth-section
+    .auth-card.auth-card-wide
+      p.eyebrow START YOUR CAREERPATH
+      h1 Create an account
+      p.auth-intro Choose candidate to track applications, or recruiter to manage your company's postings.
+      if error
+        p.form-alert(role="alert")= error
+      form.auth-form(action="/auth/signup", method="post")
+        if nextPath
+          input(type="hidden", name="next", value=nextPath)
+        .form-grid
+          .field
+            label(for="full_name") Full name
+            input#full_name(type="text", name="full_name", autocomplete="name", maxlength="100", required, value=input.full_name)
+          .field
+            label(for="email") Email address
+            input#email(type="email", name="email", autocomplete="email", maxlength="150", required, value=input.email)
+          .field
+            label(for="role") Account type
+            select#role(name="role", required)
+              option(value="candidate", selected=input.role === 'candidate') Candidate
+              option(value="recruiter", selected=input.role === 'recruiter') Recruiter
+          .field
+            label(for="password") Password
+            input#password(type="password", name="password", autocomplete="new-password", minlength="8", maxlength="128", required)
+          .field.field-wide
+            label(for="company_name")
+              | Company name 
+              span (recruiters only)
+            input#company_name(type="text", name="company_name", maxlength="150", value=input.company_name, placeholder="Required for recruiter accounts")
+          .field.field-wide
+            label(for="company_location")
+              | Company location 
+              span (optional)
+            input#company_location(type="text", name="company_location", maxlength="150", value=input.company_location, placeholder="City")
+        button.button.button-primary(type="submit") Create account
+      p.auth-switch
+        | Already have an account? 
+        a(href=nextPath ? '/auth/login?next=' + encodeURIComponent(nextPath) : '/auth/login') Sign in

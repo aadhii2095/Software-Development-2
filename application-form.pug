@@ -1,0 +1,44 @@
+extends layout
+
+block content
+  section.tracker-heading.form-page-heading
+    p.eyebrow YOUR PERSONAL JOB SEARCH
+    h1= recordId ? 'Edit application record' : 'Add application record'
+    p Keep the details and dates you want to remember together.
+  section.form-panel
+    if error
+      p.form-alert(role="alert")= error
+    form.application-form(action=recordId ? '/applications/' + recordId + '/edit' : '/applications', method="post")
+      .form-grid
+        .field
+          label(for="company_id") Company
+          select#company_id(name="company_id", required)
+            option(value="") Choose a company
+            each company in companies
+              option(value=company.company_id, selected=Number(input.company_id) === company.company_id)= company.company_name
+        .field
+          label(for="position") Position title
+          input#position(type="text", name="position", maxlength="150", required, value=input.position, placeholder="e.g. Product analyst")
+        .field
+          label(for="application_date") Application date
+          input#application_date(type="date", name="application_date", required, value=input.application_date)
+        .field
+          label(for="application_status") Status
+          select#application_status(name="application_status", required)
+            each status in applicationStatuses
+              option(value=status, selected=input.application_status === status)= status
+        .field
+          label(for="interview_date") Interview date <span>(optional)</span>
+          input#interview_date(type="date", name="interview_date", value=input.interview_date)
+        .field
+          label(for="job_id") Related CareerPath posting <span>(optional)</span>
+          select#job_id(name="job_id")
+            option(value="") None
+            each job in jobs
+              option(value=job.job_id, selected=Number(input.job_id) === job.job_id)= job.job_title + ' — ' + job.company_name
+        .field.field-wide
+          label(for="notes") Notes
+          textarea#notes(name="notes", rows="5", maxlength="2000", placeholder="Add reminders or details for yourself")= input.notes || ''
+      .form-actions
+        button.button.button-primary(type="submit")= recordId ? 'Save changes' : 'Save record'
+        a.button.button-outline(href="/applications") Cancel

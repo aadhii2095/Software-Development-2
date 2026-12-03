@@ -1,0 +1,37 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    meta(name="theme-color", content="#ffffff")
+    meta(name="description", content="Explore open jobs and keep your application progress organised with CareerPath.")
+    title #{title} | CareerPath
+    link(rel="preconnect", href="https://fonts.googleapis.com")
+    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap", rel="stylesheet")
+    link(rel="stylesheet", href="/styles.css")
+  body
+    header.site-header
+      a.brand(href="/jobs", aria-label="CareerPath home")
+        span.brand-mark C
+        span CareerPath
+      nav(aria-label="Main navigation")
+        a(href="/jobs", class=title === 'Explore opportunities' ? 'active' : '') Find jobs
+        if currentUser && currentUser.role === 'candidate'
+          a(href="/applications", class=title === 'My application tracker' ? 'active' : '') My applications
+          a(href="/profile", class=title === 'My profile' ? 'active' : '') My profile
+        if currentUser && currentUser.role === 'recruiter'
+          a(href="/recruiter/jobs", class=title === 'Recruiter job postings' ? 'active' : '') Job postings
+          a(href="/recruiter/applications", class=title === 'Recruiter applications' ? 'active' : '') Applications
+      if currentUser
+        form.nav-logout(action="/auth/logout", method="post")
+          button.header-cta(type="submit") Sign out
+      else
+        .header-auth
+          a.header-signin(href="/auth/login") Sign in
+          a.header-cta(href="/auth/signup") Sign up
+    main.page-shell
+      block content
+    footer.site-footer
+      span CareerPath
+      span Keep your next step in view.

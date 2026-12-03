@@ -1,0 +1,55 @@
+extends layout
+
+block content
+  section.tracker-heading.form-page-heading
+    p.eyebrow YOUR CAREERPATH ACCOUNT
+    h1 My profile
+    p Manage your personal details and keep a copy of your resume for your own reference.
+  section.form-panel.profile-panel
+    if saved
+      p.notice(role="status") Your profile was saved.
+    if error
+      p.form-alert(role="alert")= error
+    form.application-form(action="/profile", method="post", enctype="multipart/form-data")
+      .form-grid
+        .field
+          label(for="full_name") Full name
+          input#full_name(type="text", name="full_name", maxlength="100", required, value=user.full_name)
+        .field
+          label(for="email") Email address
+          input#email(type="email", name="email", maxlength="150", required, value=user.email)
+        .field
+          label(for="phone")
+            | Phone 
+            span (optional)
+          input#phone(type="tel", name="phone", maxlength="30", value=profile.phone, placeholder="Phone number")
+        .field
+          label(for="location")
+            | Location 
+            span (optional)
+          input#location(type="text", name="location", maxlength="150", value=profile.location, placeholder="City or region")
+        .field.field-wide
+          label(for="headline")
+            | Profile headline 
+            span (optional)
+          input#headline(type="text", name="headline", maxlength="150", value=profile.headline, placeholder="A short professional introduction")
+        .field.field-wide
+          label(for="summary")
+            | About me 
+            span (optional)
+          textarea#summary(name="summary", rows="4", maxlength="5000", placeholder="A short summary of your experience and goals")= profile.summary || ''
+        .field.field-wide
+          label(for="skills")
+            | Skills 
+            span (optional)
+          textarea#skills(name="skills", rows="3", maxlength="2000", placeholder="List skills separated by commas")= profile.skills || ''
+        .field.field-wide.resume-field
+          label(for="resume") Resume (PDF, up to 5 MB)
+          if profile.resume_original_name
+            p.resume-current
+              | Current file: 
+              a(href="/profile/resume")= profile.resume_original_name
+          input#resume(type="file", name="resume", accept="application/pdf,.pdf")
+          small Only you can open this file while signed in to your candidate account.
+      .form-actions
+        button.button.button-primary(type="submit") Save profile

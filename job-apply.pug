@@ -1,0 +1,27 @@
+extends layout
+
+block content
+  section.auth-section
+    .auth-card.auth-card-wide
+      p.eyebrow APPLICATION
+      h1 Apply for #{job.job_title}
+      p.auth-intro #{job.company_name} · #{job.location || 'Location flexible'}
+      if job.job_description
+        p= job.job_description
+      if error
+        p.form-alert(role="alert")= error
+      if alreadyApplied
+        p.notice(role="status") You have already applied for this role. Check My applications to follow its progress.
+        a.button.button-primary(href="/applications#submitted-applications") View my applications
+      else
+        if profile.resume_original_name
+          p.small-note Your profile resume will be shared with this recruiter: #{profile.resume_original_name}
+        else
+          p.small-note Add a PDF resume in My profile before applying if you want to share one.
+        form.auth-form(action='/jobs/' + job.job_id + '/apply', method="post")
+          .field.field-wide
+            label(for="cover_letter") Cover letter (optional)
+            textarea#cover_letter(name="cover_letter", rows="8", maxlength="4000", placeholder="Tell the employer why you are interested.")= coverLetter
+          button.button.button-primary(type="submit") Submit application
+        p.auth-switch
+          a(href="/jobs") Back to opportunities
